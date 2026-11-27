@@ -70,11 +70,44 @@ app.get('/userBookings/:email',async(req,res)=>{
 
 app.delete('/userBookings/:id',async(req,res)=>{
   const {id} = req.params
-  console.log(id)
   const result = await bookingCollection.deleteOne({ _id:id})
   res.send(result)
 })
 
+// app.patch('/userBookings/:id',async(req,res)=>{
+//   const {id} = req.params
+
+//   if (!ObjectId.isValid(id)) {
+//     return res.status(400).json({ message: 'Invalid booking id.' })
+//   }
+
+//   const {_id, ...updatedData} = req.body;
+
+//   const result = await bookingCollection.updateOne(
+//     {_id: new ObjectId(id)},
+//     {$set:updatedData}
+//   )
+
+//   res.json(result)
+// })
+
+app.patch('/createEvent/:id',async(req,res)=>{
+  const id = req.params.id
+  const updatedData = req.body;
+  const result = await createEventCollection.updateOne(
+    {_id: new ObjectId(id)},
+    {$set:updatedData} 
+  )
+
+  res.json(result)
+})
+
+app.delete('/createEvent/:id',async(req,res)=>{
+  const {id} = req.params
+  const result = await createEventCollection.deleteOne({_id: new ObjectId(id)})
+  res.send(result)
+   console.log(result)
+})
 
 app.listen(PORT, () => {
   console.log(`server running successfully on port ${PORT}`)
