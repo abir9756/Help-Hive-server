@@ -70,9 +70,24 @@ app.post('/createEvent/:id',varifyToken,async(req,res)=>{
 })
 
 app.get('/upcomingEvent',async(req,res)=>{
-    const result = await createEventCollection.find().toArray()
-    res.send(result)
-})
+   try {
+    const today = new Date().toISOString().split("T")[0];
+
+    const events = await createEventCollection
+      .find({
+        date: { $gte: today }
+      })
+      .sort({ date: 1 })
+      .toArray();
+     
+    res.send(events);
+  } catch (error) {
+    res.status(500).send({ message: "Failed to fetch events" });
+  }
+});
+//     const result = await createEventCollection.find().toArray()
+//     res.send(result)
+// })
 
 app.get('/upcomingEvent/:id',varifyToken,async(req,res)=>{
   const id = req.params.id;
@@ -90,7 +105,6 @@ app.post('/eventBookings',varifyToken,async(req,res)=>{
 
 app.get('/userBookings/:email',varifyToken,async(req,res)=>{
   const {email}=req.params
-  console.log("email",email)
   const result = await bookingCollection.find({email:email}).toArray()
   res.send(result)
 })
@@ -134,6 +148,13 @@ app.delete('/createEvent/:id',varifyToken,async(req,res)=>{
   const result = await createEventCollection.deleteOne({_id: new ObjectId(id)})
   res.send(result)
    console.log(result)
+})
+
+app.get('/manageEvent/:email',varifyToken,async(req,res)=>{
+  const {email}=req.params
+  const result = await createEventCollection.find({organizerEmail:email}).toArray()
+  res.send(result)
+  console.log(result  )
 })
 
 app.listen(PORT, () => {
