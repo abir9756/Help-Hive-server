@@ -2,6 +2,7 @@ import express from 'express';
 import 'dotenv/config'
 import cors from 'cors';
 import { MongoClient, ObjectId } from 'mongodb';
+import { createRemoteJWKSet, jwtVerify } from 'jose';
 
 
 const app = express()
@@ -31,6 +32,32 @@ const db = mongoClient.db('helphive');
 const createEventCollection = db.collection('createEvent')
 const bookingCollection = db.collection('Eventbookings')
 
+
+const varifyToken = async(req,res,next)=>{
+    const authHeader = req.headers.authorization
+    
+  if(!authHeader){
+    return res.status(401).send({msg:'Unauthorized'})
+  }
+  const token = authHeader.split(" ")[1]
+    console.log(token)
+    if(!token){
+    return res.status(401).send({msg:'Unauthorized'})
+    }
+
+    const JWKS = createRemoteJWKSet(new URL('http://localhost:3000/api/auth/jwks'))
+
+    try {
+       const {payload} = await jwtVerify(token,JWKS)
+       console.log(payload)
+      next()
+    } catch (error) {
+    return res.status(500).send({msg:'Server error'})
+    }
+};
+
+
+
 app.get('/', (req, res) => {
   res.send('Hello World!')
 })
@@ -47,7 +74,7 @@ app.get('/upcomingEvent',async(req,res)=>{
     res.send(result)
 })
 
-app.get('/upcomingEvent/:id',async(req,res)=>{
+app.get('/upcomingEvent/:id',varifyToken,async(req,res)=>{
   const id = req.params.id;
   const result = await createEventCollection.findOne({ _id: new ObjectId(id) });
   res.send(result) 
