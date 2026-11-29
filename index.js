@@ -62,7 +62,7 @@ app.get('/', (req, res) => {
   res.send('Hello World!')
 })
 
-app.post('/createEvent/:id',async(req,res)=>{
+app.post('/createEvent/:id',varifyToken,async(req,res)=>{
     const data = req.body
     const result = await createEventCollection.insertOne(data)
     res.send(result)
@@ -81,21 +81,21 @@ app.get('/upcomingEvent/:id',varifyToken,async(req,res)=>{
 })
 
 
-app.post('/eventBookings',async(req,res)=>{
+app.post('/eventBookings',varifyToken,async(req,res)=>{
   const data = req.body;
   const result = await bookingCollection.insertOne(data);
   res.json(result)
   console.log(result)
 })
 
-app.get('/userBookings/:email',async(req,res)=>{
+app.get('/userBookings/:email',varifyToken,async(req,res)=>{
   const {email}=req.params
   console.log("email",email)
   const result = await bookingCollection.find({email:email}).toArray()
   res.send(result)
 })
 
-app.delete('/userBookings/:id',async(req,res)=>{
+app.delete('/userBookings/:id',varifyToken,async(req,res)=>{
   const {id} = req.params
   const result = await bookingCollection.deleteOne({ _id:id})
   res.send(result)
@@ -118,7 +118,7 @@ app.delete('/userBookings/:id',async(req,res)=>{
 //   res.json(result)
 // })
 
-app.patch('/createEvent/:id',async(req,res)=>{
+app.patch('/createEvent/:id',varifyToken,async(req,res)=>{
   const id = req.params.id
   const updatedData = req.body;
   const result = await createEventCollection.updateOne(
@@ -129,7 +129,7 @@ app.patch('/createEvent/:id',async(req,res)=>{
   res.json(result)
 })
 
-app.delete('/createEvent/:id',async(req,res)=>{
+app.delete('/createEvent/:id',varifyToken,async(req,res)=>{
   const {id} = req.params
   const result = await createEventCollection.deleteOne({_id: new ObjectId(id)})
   res.send(result)
