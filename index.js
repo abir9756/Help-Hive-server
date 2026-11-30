@@ -45,7 +45,7 @@ const varifyToken = async(req,res,next)=>{
     return res.status(401).send({msg:'Unauthorized'})
     }
 
-    const JWKS = createRemoteJWKSet(new URL('http://localhost:3000/api/auth/jwks'))
+    const JWKS = createRemoteJWKSet(new URL(`${process.env.CLIENT_URL}/api/auth/jwks`))
 
     try {
        const {payload} = await jwtVerify(token,JWKS)
@@ -85,11 +85,9 @@ app.get('/upcomingEvent',async(req,res)=>{
     res.status(500).send({ message: "Failed to fetch events" });
   }
 });
-//     const result = await createEventCollection.find().toArray()
-//     res.send(result)
-// })
 
-app.get('/upcomingEvent/:id',varifyToken,async(req,res)=>{
+
+app.get('/upcomingEvent/:id',async(req,res)=>{
   const id = req.params.id;
   const result = await createEventCollection.findOne({ _id: new ObjectId(id) });
   res.send(result) 
@@ -115,22 +113,7 @@ app.delete('/userBookings/:id',varifyToken,async(req,res)=>{
   res.send(result)
 })
 
-// app.patch('/userBookings/:id',async(req,res)=>{
-//   const {id} = req.params
 
-//   if (!ObjectId.isValid(id)) {
-//     return res.status(400).json({ message: 'Invalid booking id.' })
-//   }
-
-//   const {_id, ...updatedData} = req.body;
-
-//   const result = await bookingCollection.updateOne(
-//     {_id: new ObjectId(id)},
-//     {$set:updatedData}
-//   )
-
-//   res.json(result)
-// })
 
 app.patch('/createEvent/:id',varifyToken,async(req,res)=>{
   const id = req.params.id
@@ -160,3 +143,5 @@ app.get('/manageEvent/:email',varifyToken,async(req,res)=>{
 app.listen(PORT, () => {
   console.log(`server running successfully on port ${PORT}`)
 })
+
+export default app
